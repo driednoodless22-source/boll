@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4a2f45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="เด็กดี">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เด็กดีโรงเรียนไทย · Consider It Mode</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== ธีมพิกเซลอาร์ต: ท้องฟ้า หญ้า ไม้ ทอง ===== */
+:root{
+  --sky:#4fb3e8; --mint:#c9efe6; --grass:#3fa74a; --dirt:#8a5a3c; --deep:#5b3a4e;
+  --gold:#f5b83d; --gold2:#e08a1e; --ink:#4a2a14;
+  --panel:#4a2f45; --panel2:#6a4764; --panel3:#3a2338; --txt:#fff3cf;
+  --ok:#3fa74a; --mid:#e0a020; --bad:#c0392b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100vh;display:flex;justify-content:center;
+  font-family:'Pixelify Sans','Mali',sans-serif;font-size:17px;line-height:1.5;color:var(--txt);
+  background:linear-gradient(#4fb3e8,#a9e1f1 55%,#c9efe6) fixed;
+}
+main{width:100%;max-width:640px;padding:14px 12px 32px}
+.hide{display:none!important}
+h2{margin:0 0 8px;color:var(--gold)}
+p{margin:6px 0}
+
+/* กล่องไม้/ม่วงแบบพิกเซล */
+.box{
+  background:var(--panel);border:4px solid var(--ink);padding:16px;margin-bottom:14px;
+  box-shadow:inset -4px -4px 0 var(--panel3),inset 4px 4px 0 var(--panel2),4px 4px 0 var(--ink);
+}
+.tag{
+  display:inline-block;background:var(--gold);color:var(--ink);font-weight:700;
+  padding:0 10px;border:3px solid var(--ink);margin-bottom:8px;
+}
+.big{font-size:3rem;font-weight:700;margin:4px 0;color:var(--gold)}
+
+/* ปุ่ม */
+.pbtn,.opt{
+  font:inherit;font-weight:700;cursor:pointer;border:4px solid var(--ink);
+  padding:8px 14px;color:var(--ink);background:var(--gold);
+  box-shadow:inset -3px -3px 0 var(--gold2),inset 3px 3px 0 #ffe08a;
+}
+.pbtn:active,.opt:active{transform:translate(2px,2px)}
+.pbtn.sm{padding:3px 10px}
+.pbtn.wide{width:100%;margin-top:10px}
+.pbtn:focus-visible,.opt:focus-visible,.mi:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;color:var(--txt);background:var(--dirt);
+  box-shadow:inset -3px -3px 0 #6b4430,inset 3px 3px 0 #a8744f}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--ok);box-shadow:inset -3px -3px 0 #2c7d36,inset 3px 3px 0 #6fd36a}
+.opt.mid{background:var(--mid);color:var(--ink);box-shadow:inset -3px -3px 0 #b07a10,inset 3px 3px 0 #ffd36a}
+.opt.bad{background:var(--bad);box-shadow:inset -3px -3px 0 #8f2a20,inset 3px 3px 0 #e8685a}
+
+/* หน้าเริ่มเกม */
+.stage{position:relative;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#4fb3e8}
+.stage canvas{display:block;width:100%;image-rendering:pixelated}
+.ov{position:absolute;left:31%;right:1%;top:5%;text-align:center}
+.ttl{
+  margin:0;font-family:'Mali',sans-serif;font-weight:700;font-size:clamp(1.15rem,5.6vw,2.4rem);line-height:1.15;color:var(--gold);
+  text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 5px 0 #9b4d12;
+}
+.sub{color:#fff;font-size:clamp(.6rem,2.6vw,.95rem);letter-spacing:.12em;margin-top:4px;text-shadow:2px 2px 0 var(--ink)}
+.menu{display:flex;flex-direction:column;align-items:center;margin-top:3%}
+.mi{
+  background:none;border:0;cursor:pointer;color:#fff;font-family:'Mali','Pixelify Sans',sans-serif;font-weight:700;
+  font-size:clamp(.82rem,3.7vw,1.25rem);padding:1px 6px;
+  text-shadow:2px 2px 0 var(--ink),-2px 0 0 var(--ink),0 -2px 0 var(--ink),0 2px 0 var(--ink);
+}
+.mi::before{content:"▶ ";color:var(--gold);visibility:hidden}
+.mi:hover::before,.mi:focus-visible::before{visibility:visible}
+.mi:disabled{opacity:.55;cursor:not-allowed}
+.tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.note{text-align:center;color:var(--ink);font-size:.9rem;margin-top:12px}
+
+/* หน้าเกม */
+.hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#cv{display:block;width:100%;border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#8fd5f0;image-rendering:pixelated;cursor:pointer}
+.hint{margin:8px 2px;color:var(--ink);font-size:.92rem;font-weight:600}
+#sy{font-size:1.3rem}
+.dp{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:8px 0 14px}
+.dp button{height:48px;font-size:1.2rem;padding:0;touch-action:manipulation;user-select:none}
+.q{font-weight:700;font-size:1.1rem;margin:0 0 12px}
+.free{display:flex;gap:8px;margin-top:4px}
+.free input{flex:1;min-width:0;font:inherit;padding:8px;border:4px solid var(--ink);background:var(--txt);color:var(--ink)}
+
+/* คำคมแซว / สรุปผล */
+.rq{border-left:6px solid var(--gold);background:var(--panel3);padding:8px 12px;margin:10px 0;font-size:.95rem}
+.row{margin:8px 0}.row b{display:flex;justify-content:space-between}
+.tr{height:14px;background:var(--panel3);border:3px solid var(--ink)}
+.tr i{display:block;height:100%;background:var(--gold)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ปุ่มลับมุมจอ สำหรับปลดล็อกโหมดรวบรัดตอนทดสอบ */
+#dev{position:fixed;right:6px;bottom:6px;opacity:.4;font-size:.7rem;padding:0 8px;z-index:5}
+#dev:hover,#dev:focus-visible{opacity:1}
+
+/* ===== มินิเกม: หน้าต่างสมุดโน้ต ===== */
+.tag.alt{background:#fff3cf}
+.mg{position:fixed;inset:0;background:rgba(20,30,60,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:20}
+.nbk{
+  position:relative;width:100%;max-width:420px;color:#1d2b53;font-family:'Mali',sans-serif;
+  background:#fdfcf7 repeating-linear-gradient(transparent 0 25px,#bcd6f0 25px 26px);
+  border:3px solid #1d2b53;box-shadow:5px 5px 0 #1d2b53;padding:14px 16px 14px 46px;transform:rotate(-.6deg);
+}
+.nbk::before{content:"";position:absolute;left:30px;top:0;bottom:0;width:2px;background:#e63946}
+.mgHead{display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem}
+.mgI{margin:2px 0 8px;font-size:.88rem;line-height:1.4}
+#mc{display:block;width:100%;touch-action:none;background:rgba(253,252,247,.9);border:2px dashed #7fa6d4}
+.mgCtl{display:flex;gap:8px;margin-top:8px}
+.mgCtl button{flex:1;touch-action:manipulation;user-select:none}
+.mgRes{margin-top:10px;padding:8px 10px;background:#fff5b8;border:2px solid #1d2b53;transform:rotate(.5deg)}
+.mgRes p{margin:0 0 8px}
+
+/* ===== สภาพอากาศ ===== */
+.hud{flex-wrap:wrap;gap:6px}
+#ambBtn{position:fixed;left:6px;bottom:6px;z-index:5;font-size:.7rem;padding:0 8px;opacity:.8}
+.box.rainy{position:relative;overflow:hidden}
+.box.rainy::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(100deg,transparent 0 9px,rgba(190,215,255,.2) 9px 10px);animation:rainmove .45s linear infinite}
+@keyframes rainmove{to{background-position:-24px 44px}}
+
+</style>
+</head>
+
+<script>
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+
+<body>
+<main>
+
+  <!-- หน้าเริ่มเกม -->
+  <section id="title" class="screen">
+    <div class="stage">
+      <canvas id="tc" width="288" height="150" role="img" aria-label="ภาพพิกเซลอาร์ตของโรงเรียนกลางทุ่งหญ้า"></canvas>
+      <div class="ov">
+        <h1 class="ttl">เด็กดีโรงเรียนไทย</h1>
+        <div class="sub">CONSIDER IT MODE</div>
+        <nav class="menu" aria-label="เมนูหลัก">
+          <button class="mi" id="bMain">โหมดหลัก 30 สถานการณ์</button>
+          <button class="mi" id="bQuick">โหมดรวบรัด 10 ข้อ</button>
+          <button class="mi" id="bHow">วิธีเล่น</button>
+        </nav>
+      </div>
+    </div>
+    <p class="note" id="lock">โหมดรวบรัดปลดล็อกหลังจบโหมดหลัก</p>
+    <div class="tools"><button class="pbtn sm" id="mute" aria-pressed="false">เสียง: เปิด</button><button class="pbtn sm" id="dev" title="ปุ่มลับ: ปลดล็อกโหมดรวบรัดทันที (ไว้ทดสอบ)">dev</button></div>
+  </section>
+
+  <!-- วิธีเล่น -->
+  <section id="how" class="screen box hide">
+    <h2>วิธีเล่น</h2>
+    <p>เดินสำรวจตึกเรียน 2 ชั้น ลอดประตูห้อง และขึ้นลงบันไดได้ตามใจ</p>
+    <p>นักเรียนที่มีเครื่องหมาย ! เหนือหัวคือคนที่มีเรื่องรออยู่ แตะที่ตัวเขาเพื่อเริ่มสถานการณ์ (มีเส้นกะพริบที่พื้นใต้เท้า จุดบนแผนที่จิ๋วมุมขวาบน และลูกศร ! ที่ขอบจอชี้ทางให้)</p>
+    <p>เลือกคำตอบ หรือพิมพ์คำตอบเองก็ได้ ทุก 5 ข้อจะมีหน้าคำคมแซว จบเกมจะได้คะแนนความเป็นเด็กไทย</p>
+    <p><b>มินิเกม:</b> เคารพธงชาติตอนเริ่มวัน, แอบงีบในห้องเรียน (สุ่ม), ต่อแถวโรงอาหาร และเวรประจำวัน (แตะกระดานดำหรือไม้กวาดในห้องเรียน) แต่ละเกมสั้นๆ และมีผลต่อคะแนนกับชื่อเสียง</p>
+    <p><b>สภาพอากาศ:</b> เวลาในเกมเดินตามความคืบหน้า (07:45 → 17:30) เช้ามีใบไม้และลำแสง กลางวันมีละอองแดด เย็นสุ่มเป็นฝนพรำหรือแสงทอง ตอนฝนตกคนนอกอาคารจะกางร่มหรือวิ่งหลบชายคา หยิบร่มที่ที่เสียบร่มหน้าเสาธงไว้ใช้ได้ (ปุ่ม T ข้ามช่วงเวลาไว้ทดสอบ)</p>
+    <p><b>ปุ่มบังคับ:</b> ลูกศร หรือ W A S D (บนมือถือใช้ปุ่มบนหน้าจอ) ขึ้น/ลงบันไดด้วยปุ่มขึ้น/ลงเมื่อยืนที่บันได</p>
+    <button class="pbtn" id="howBack">กลับ</button>
+  </section>
+
+  <!-- หน้าเกม -->
+  <section id="game" class="screen hide">
+    <div class="hud">
+      <span id="prog" class="tag"></span><span id="stat" class="tag alt"></span><span id="clk" class="tag alt"></span>
+      <button class="pbtn sm" id="homeBtn">เมนู</button>
+    </div>
+    <canvas id="cv" width="320" height="200" role="img" aria-label="แผนที่ตึกเรียน เดินด้วยปุ่มลูกศร WASD หรือปุ่มบนจอ แตะนักเรียนที่มีเครื่องหมายตกใจเพื่อเริ่มสถานการณ์"></canvas>
+    <p class="hint"><span id="sy"></span> <span id="ht"></span></p>
+    <div class="dp" id="dp">
+      <i></i><button class="pbtn" data-k="up" aria-label="ขึ้น">▲</button><i></i>
+      <button class="pbtn" data-k="left" aria-label="ซ้าย">◀</button>
+      <button class="pbtn" data-k="down" aria-label="ลง">▼</button>
+      <button class="pbtn" data-k="right" aria-label="ขวา">▶</button>
+    </div>
+    <div class="box hide" id="panel">
+      <p class="q" id="q"></p>
+      <div id="opts"></div>
+      <div class="free">
+        <input id="ft" maxlength="80" placeholder="หรือพิมพ์สิ่งที่คุณจะทำเอง..." aria-label="พิมพ์คำตอบเอง">
+        <button class="pbtn sm" id="ftBtn">ตอบเอง</button>
+      </div>
+      <button class="pbtn wide hide" id="next">ไปต่อ</button>
+    </div>
+  </section>
+
+  <!-- หน้าคำคมแซว -->
+  <section id="roast" class="screen box hide">
+    <p class="big" id="rEmo"></p>
+    <div id="rList"></div>
+    <button class="pbtn wide" id="rNext">เล่นต่อ</button>
+  </section>
+
+  <!-- หน้าสรุปผล -->
+  <section id="end" class="screen box hide">
+    <span class="tag" id="mtag"></span>
+    <p class="big" id="pct"></p>
+    <h2 id="etitle"></h2>
+    <p id="msg"></p>
+    <div id="bars"></div>
+    <button class="pbtn wide" id="home">กลับหน้าหลัก</button>
+  </section>
+
+  <!-- หน้าต่างมินิเกม (สไตล์สมุดโน้ต) -->
+  <div id="mg" class="mg hide" role="dialog" aria-modal="true" aria-labelledby="mgT">
+    <div class="nbk">
+      <div class="mgHead"><span id="mgT"></span><span id="mgTime"></span></div>
+      <p class="mgI" id="mgI"></p>
+      <canvas id="mc" width="300" height="170" role="img" aria-label="พื้นที่เล่นมินิเกม"></canvas>
+      <div class="mgCtl" id="mgCtl"></div>
+      <div class="mgRes hide" id="mgRes"><p id="mgRt"></p><button class="pbtn" id="mgOk">ต่อไป</button></div>
+    </div>
+  </div>
+
+  <button class="pbtn sm" id="ambBtn" aria-pressed="true" title="เปิด/ปิดเสียงบรรยากาศ (ลมและฝน)">เสียงลม/ฝน: เปิด</button>
+</main>
+
+<script>
+'use strict';
+/* ===== 1) ข้อมูลสถานการณ์ 30 ข้อ (แก้ไข/เพิ่มได้ที่นี่) =====
+   1 บรรทัด = 1 สถานการณ์ คั่นด้วยเครื่องหมาย |  (ห้ามใช้ | ในข้อความ)
+   โซน | บุคลิก (R นอบน้อม, K น้ำใจ, D วินัย, S อ่านบรรยากาศ) | เหตุการณ์ | ตัวเลือกดีสุด | ตัวเลือกพอไหว | ตัวเลือกสายปั่น
+   ชื่อโซนต้องมีคำที่ตรงกับห้องในแผนที่: เสาธง, ห้องเรียน, โรงอาหาร, ห้องพักครู, ทางเดิน, ห้องน้ำ (ห้องสมุด/สนาม/หอประชุม/ห้องศิลปะ ยังว่างอยู่) */
+
+const SCENARIOS=`โซน|บุคลิก|เหตุการณ์|ตัวเลือกดีสุด|ตัวเลือกพอไหว|ตัวเลือกสายปั่น
+  หน้าเสาธง|D|เวลา 08:00 น. เพลงชาติกำลังดังขึ้นขณะที่กำลังเดินเข้าประตูโรงเรียน|หยุดยืนตรงทันทีจนจบเพลง|ค่อยๆ เดินช้าๆ ไปหลบมุมเสา|วิ่งสปรินต์แข่งกับจังหวะเพลงชาติ
+  หน้าเสาธง|D|ผอ. กำลังกล่าวโอวาทกลางแดดเปรี้ยงนานกว่า 20 นาทีแล้ว|ยืนนิ่งตั้งใจฟังอย่างสงบ|แอบขยับขาแก้เมื่อยเบาๆ|แกล้งทำท่าเป็นลมให้เพื่อนหามเข้าห้องพยาบาล
+  หน้าเสาธง|K|เพื่อนข้างหน้าลืมรูดซิปกระเป๋านักเรียน สมุดกำลังจะร่วง|สะกิดเบาๆ แล้วช่วยรูดซิปให้|กระซิบบอกให้เพื่อนรู้ตัว|แอบหยิบขนมในกระเป๋าเพื่อนออกมากิน
+  หน้าเสาธง|R|ครูเวรยืนตรวจระเบียบทรงผมและถุงเท้าอยู่หน้าแถว|ยกมือไหว้สวัสดีและยิ้มให้|เดินก้มหน้าผ่านไปเงียบๆ|เดินถอยหลังเข้าแถวเนียนๆ
+  หน้าเสาธง|K|เพื่อนลืมเอาเนกไท/โบว์นักเรียนมา แล้วครูใกล้จะเดินมาตรวจ|แบ่งของสำรองที่มีให้เพื่อนยืม|ช่วยบังเพื่อนไว้ตอนครูเดินผ่าน|แนะนำให้เพื่อนเอาเชือกรองเท้ามาผูกแทน
+  ห้องเรียน|S|ครูถามคำถามหน้าชั้นแล้วไม่มีใครกล้ายกมือตอบ บรรยากาศเงียบกริบ|ยกมือตอบเพื่อช่วยทำลายความเงียบ|นั่งสบตาเพื่อนแล้วพยักหน้าให้เพื่อนตอบ|แกล้งทำปากกาตกแล้วก้มลงไปหาใต้โต๊ะนานๆ
+  ห้องเรียน|S|เพื่อนตอบคำถามหน้าชั้นผิดแบบหลุดโลกจนทั้งห้องเริ่มกลั้นขำ|ปรบมือให้กำลังใจเพื่อนที่กล้าตอบ|นั่งนิ่งๆ ทำหน้าปกติไม่ให้เพื่อนเสียเซลฟ์|หัวเราะเสียงดังพร้อมชี้หน้าเพื่อน
+  ห้องเรียน|R|คุณครูหอบสมุดการบ้านกองโตเดินเข้ามาในห้อง|ลุกไปช่วยครูถือสมุดมาวางที่โต๊ะ|เปิดประตูห้องเรียนค้างไว้ให้ครู|ตะโกนบอกเพื่อนว่า “ตัวใครตัวมัน การบ้านมาแล้ว!”
+  ห้องเรียน|K|เพื่อนข้างๆ แอบหลับในคาบเรียน แล้วครูเริ่มเดินตรงมาทางนี้|สะกิดปลุกเพื่อนเบาๆ ให้ทันตั้งตัว|ทำเสียงกระแอมไอส่งสัญญาณเตือน|หยิบปากกามาวาดหนวดบนหน้าเพื่อน
+  ห้องเรียน|S|ไฟดับกะทันหันในห้องเรียนตอนบ่าย แอร์ดับ ร้อนอบอ้าว|ลุกไปเปิดหน้าต่างช่วยระบายอากาศ|หยิบสมุดขึ้นมาพัดให้ตัวเองและเพื่อน|ตะโกน “ผีหลอก!” ให้ทั้งห้องแตกตื่น
+  ห้องเรียน|K|เพื่อนทำกล่องดินสอตกกระจายเกลื่อนพื้นระหว่างครูสอน|ก้มลงช่วยเพื่อนเก็บอย่างเงียบๆ|เตะของชิ้นที่อยู่ไกลมาใกล้ตัวเพื่อน|นั่งมองเฉยๆ แล้วนับถอยหลังจับเวลาเก็บ
+  ห้องเรียน|K|มีเพื่อนนักเรียนย้ายมาใหม่ยืนแนะนำตัวหน้าชั้นด้วยท่าทางประหม่า|ยิ้มต้อนรับและชวนมานั่งด้วยกัน|ปรบมือต้อนรับตามมารยาท|ถามเสียงดังว่า “บ้านรวยไหม ขอเลี้ยงขนมหน่อย”
+  ห้องเรียน|R|คุณครูเขียนกระดานผิดสูตร แต่ไม่มีใครกล้าทัก|ยกมือขึ้นแล้วถามอย่างสุภาพว่า “ตรงนี้ใช่เลขนี้ไหมครับ/คะ”|กระซิบบอกเพื่อนข้างๆ ให้ช่วยทัก|ถ่ายรูปกระดานลงสตอรี่พร้อมแคปชั่นแซวครู
+  โรงอาหาร|D|แถวซื้อข้าวร้านดังยาวเหยียด แต่เห็นเพื่อนสนิทยืนอยู่หัวแถว|เดินไปต่อท้ายแถวตามปกติ|ฝากเพื่อนซื้อแล้วโอนเงินให้ทีหลัง|เดินแทรกเข้าไปยืนคุยกับเพื่อนเนียนๆ
+  โรงอาหาร|D|กินข้าวเสร็จแล้ว แต่ถังขยะและจุดเก็บจานอยู่ไกล|เดินถือจานไปเก็บที่จุดรับคืนด้วยตัวเอง|ฝากเพื่อนที่กำลังจะลุกเอาไปเก็บให้|วางจานทิ้งไว้บนโต๊ะแล้วเดินหนี
+  โรงอาหาร|K|ซื้อลูกชิ้นปิ้งมา 1 ไม้ เพื่อนเดินมาทักว่า “น่ากินจัง”|ยื่นไม้ลูกชิ้นให้เพื่อนกินก่อน 1 ลูก|รีบเคี้ยวให้หมดแล้วบอกว่า “เพิ่งหมดเมื่อกี้เลย”|อ้าปากโชว์ลูกชิ้นที่เคี้ยวอยู่ให้เพื่อนดู
+  โรงอาหาร|S|มีคนทำแก้วน้ำแดงหกเลอะพื้นกลางทางเดินโรงอาหาร|หยิบทิชชู่มาช่วยเช็ดและยืนเตือนคนเดินผ่าน|เดินอ้อมไปบอกแม่บ้านให้มาช่วยเช็ด|วิ่งสไลด์ผ่านน้ำแดงโชว์สกิลการทรงตัว
+  โรงอาหาร|D|แม่ค้าทอนเงินเกินมาให้ 20 บาทตอนช่วงพักเที่ยงคนแน่นๆ|รีบเดินกลับไปคืนเงินส่วนเกินให้แม่ค้า|เก็บไว้ก่อนเผื่อแม่ค้านึกออกค่อยคืน|ตะโกนดีใจ “วันนี้ดวงเฮงได้กินฟรี!”
+  ห้องพักครู|R|ต้องเดินเข้าไปส่งงานในห้องพักครูที่มีครูนั่งทำงานอยู่หลายคน|เคาะประตู ขออนุญาต และเดินก้มตัวผ่านหน้าครู|เดินย่องเข้าไปวางงานเงียบๆ แล้วรีบออก|เดินลงส้นเท้าเสียงดังพร้อมฮัมเพลง
+  ห้องพักครู|R|ครูกำลังถือแก้วกาแฟร้อนๆ เดินสวนออกมาตรงประตูพอดี|ถอยหลังหลบและเปิดประตูค้างไว้ให้ครู|ยืนชิดขอบประตูให้ครูเดินเบียดออกไป|ยกมือไฮไฟว์ทักทายครูตรงหน้าประตู
+  ห้องพักครู|R|ยื่นใบลาป่วยให้คุณครูที่โต๊ะทำงาน|ยื่นให้ด้วยสองมือพร้อมยกมือไหว้|วางไว้บนโต๊ะแล้วบอกครูเบาๆ|ร่อนใบลาป่วยเหมือนเครื่องบินกระดาษลงบนโต๊ะครู
+  ทางเดินอาคารเรียน|R|เดินสวนกับคุณครูบนทางเดินแคบๆ|หยุดเดิน ชิดริมทาง และยกมือไหว้ทักทาย|ยิ้มให้และเดินหลบชิดซ้าย|กางแขนขวางทางแล้วถามรหัสผ่าน
+  ทางเดินอาคารเรียน|S|เจอขยะขวดพลาสติกตกอยู่กลางทางเดิน ไม่มีใครเก็บ|ก้มลงเก็บไปทิ้งถังขยะรีไซเคิล|เตะหลบไปไว้ข้างทางไม่ให้เกะกะ|เตะขวดเล่นเป็นฟุตบอลไปตามทางเดิน
+  ทางเดินอาคารเรียน|K|เพื่อนถือหนังสือเรียนกองพะเนินจนมองไม่เห็นทางข้างหน้า|เข้าไปช่วยแบ่งหนังสือมาถือให้ครึ่งหนึ่ง|เดินนำหน้าคอยบอกทางให้เพื่อน|แกล้งทำเสียงหลอกให้เพื่อนตกใจ
+  ทางเดินอาคารเรียน|K|ฝนตกหนักหลังเลิกเรียน เพื่อนไม่มีร่มกลับบ้าน|ชวนเพื่อนกางร่มเดินออกไปหน้าโรงเรียนด้วยกัน|ยืนรอเป็นเพื่อนจนกว่าฝนจะซา|กางร่มเดินออกไปคนเดียวพร้อมโบกมือลา
+  ห้องน้ำ/หลังโรงเรียน|S|เข้าห้องน้ำเสร็จแล้วพบว่าน้ำไม่ไหล|ตักน้ำจากถังสำรองราดให้สะอาดเรียบร้อย|ปิดฝาชักโครกไว้แล้วรีบเดินออก|แปะป้ายกระดาษเขียนว่า “ชำรุด” แล้วเดินหนี
+  ห้องน้ำ/หลังโรงเรียน|K|เจอรุ่นน้องกำลังโดนเพื่อนแกล้งยึดกระเป๋าอยู่หลังอาคาร|เดินเข้าไปห้ามและชวนรุ่นน้องเดินออกมา|รีบไปตามครูเวรให้มาช่วยจัดการ|ยืนเชียร์และตั้งวงรับทายผล
+  ห้องน้ำ/หลังโรงเรียน|D|เจอกระเป๋าสตางค์ตกอยู่หน้าอ่างล้างมือในห้องน้ำ|เก็บไปส่งห้องประชาสัมพันธ์เพื่อประกาศหาเจ้าของ|วางไว้บนขอบอ่างล้างมือให้เห็นชัดๆ|เปิดดูข้างในว่ามีรูปหลุดเพื่อนไหม
+  ห้องน้ำ/หลังโรงเรียน|D|เพื่อนแอบชวนโดดเรียนคาบบ่ายไปนั่งเล่นเกมหลังโรงเรียน|ปฏิเสธและชวนเพื่อนกลับเข้าห้องเรียนด้วยกัน|บอกเพื่อนว่า “นายไปก่อนเลย เดี๋ยวเราตามไป”|เป็นคนนำทางพาเพื่อนปีนกำแพงโรงเรียน
+  ห้องน้ำ/หลังโรงเรียน|D|เสียงออดเลิกเรียนดังขึ้น ทุกคนกำลังรีบวิ่งกลับบ้าน|เดินลงบันไดชิดขวาอย่างเป็นระเบียบ|รอให้คนซาลงก่อนค่อยเดินลง|สไลด์ตัวลงตามราวบันไดเหมือนพระเอกหนังแอ็กชัน`;
+
+const Q=SCENARIOS.trim().split("\n").slice(1).map(l=>{const c=l.split("|");return ["",c[0],c[2],c[1],c[3],c[4],c[5]]});
+
+/* ===== 1.1) คำแซวและคำสำคัญ (แก้ไข/เพิ่มได้ที่นี่) ===== */
+const ROAST_GENERIC=["สมองโหลดได้ 1% แต่ความมั่นใจพุ่ง 100% เลยนะเธอ","ตอบแบบนี้ครูไม่ต้องใช้ไม้เรียว แค่ถอนหายใจก็พอแล้ว","เล่นเหมือน NPC ที่เพิ่งโดนแพตช์บั๊ก ฟีลคือไปต่อไม่ถูก","ขอบคุณที่ทำให้ครูฝ่ายปกครองมีงานทำนะ ปังมากกกก","ยังไม่ทันโพสต์ก็โดนแคปไปประจานแล้ว ทัวร์ลงชัวร์","ตอบมาแบบนี้ ชาติหน้าขอเกิดเป็นสติ๊กเกอร์ไลน์ จะได้ไม่ต้องรับผิดชอบอะไรเลย","เรื่องกวนนี่เทพ เรื่องมารยาทนี่ติดลบแบบกู้ไม่ได้","ไม่ไหวแล้ว ใครอนุญาตให้ตัวละครนี้ตอบแบบนี้ ขอคุยกับผู้จัดการ","เธอคือเหตุผลที่คุณครูต้องกินยาแก้ปวดหัวทุกเช้า","ความเกรียนระดับนี้ สมัครแอดมินเพจดราม่าได้เลยนะ","คำตอบแนวนี้ลงสตอรี่แล้วโดนเพื่อนซีนไม่ตอบ 3 วัน","สติหลุดไปแล้วค่ะ รบกวนเรียกกู้ภัยมารับที่หน้าเสาธงด้วย","ตายแล้ว นี่ความปั่นหรือความจริงใจ แยกไม่ออกเลยจ้า"];   // สำหรับตัวเลือกที่แย่
+const ROAST_FREE=ROAST_GENERIC.concat(["พิมพ์เองเลยเหรอ พลังงานเยอะขนาดนี้ ไปเป็นเหรัญญิกชมรมให้ที","ไม่มีตัวเลือกให้ก็แต่งเอง ผู้ใหญ่เรียกเด็กมีไฟ แต่เราเรียกไฟลุก","พิมพ์มาแบบนี้ ครูอ่านแล้วต้องไปขอสติจากพระ","ไอเดียแบบนี้ไม่มีในข้อสอบ แต่มีในกลุ่มแชตลับห้อง ม.5/2 แน่นอน"]);   // สำหรับคำตอบที่พิมพ์เอง
+const BAD_WORDS=/ไม่ช่วย|ไม่ไหว้|ด่า|ตบ|ต่อย|หนี|ไม่สน|ถ่าย|โวย|เมิน|ทิ้ง|ล้อ|ขโมย|ฟ้อง|กวน|เตะ|ชก/;   // พบแล้วได้ 0 คะแนน
+const GOOD_WORDS=/ไหว้|ขอโทษ|ขอบคุณ|ช่วย|ขออนุญาต|สุภาพ|เก็บ|ปิด|ยิ้ม|เตือน|ชวน|ให้|ทำความสะอาด|แบ่ง|รอ|เงียบ|ถาม/;   // พบแล้วได้ 2 คะแนน (ไม่พบเลย = 1 คะแนน)
+
+/* ===== 2) ตัวช่วย ===== */
+const TR={R:"ความนอบน้อม",K:"น้ำใจ",D:"วินัย",S:"อ่านบรรยากาศ"};
+const $=id=>document.getElementById(id);
+const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const pk=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== เสียงประกอบ: สังเคราะห์ด้วย Web Audio API (ไม่ใช้ไฟล์เสียง) ===== */
+let AC=null,muted=false,stepT=0;
+function tone(f,d,o={}){
+  const a=AC,t0=a.currentTime+(o.at||0),os=a.createOscillator(),g=a.createGain();
+  os.type=o.type||"square";os.frequency.setValueAtTime(f,t0);
+  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t0+d);
+  g.gain.setValueAtTime(o.v||.05,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);
+  os.connect(g);g.connect(a.destination);os.start(t0);os.stop(t0+d+.02);
+}
+const SFX={
+  step:()=>tone(120+Math.random()*30,.05,{type:"triangle",v:.04}),
+  click:()=>tone(660,.05,{v:.04}),
+  stairs:()=>{tone(300,.08);tone(450,.08,{at:.08});tone(600,.1,{at:.16})},
+  alert:()=>{tone(880,.08);tone(1175,.14,{at:.09})},
+  ok:()=>{tone(523,.09);tone(659,.09,{at:.09});tone(784,.16,{at:.18})},
+  mid:()=>{tone(440,.12);tone(440,.12,{at:.14})},
+  bad:()=>tone(300,.3,{type:"sawtooth",to:110,v:.05}),
+  roast:()=>[0,.16,.32].forEach((a,k)=>tone(k<2?140:200,.14,{at:a,type:"sine",to:45,v:.12})),   // เสียงกลองสั้นๆ
+  hit:()=>tone(1046,.08),
+  miss:()=>tone(200,.14,{type:"sawtooth",v:.05}),
+  scrub:()=>tone(300+Math.random()*200,.04,{type:"sawtooth",v:.02}),
+  pen:()=>{for(let k=0;k<5;k++)tone(900+Math.random()*700,.035,{at:k*.035,type:"sawtooth",v:.03})},   // เสียงขีดเขียนปากกา
+  end:()=>[523,659,784,1047,784,1047].forEach((f,k)=>tone(f,.16,{at:k*.15,v:.05}))
+};
+function snd(n){
+  if(muted)return;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();SFX[n]()}catch(e){}
+}
+
+/* ===== 3) สถานะเกม ===== */
+let rep=50,vol=0,prank=0,mids=0,list=[],i=0,pts={},max={},quick=false,unlocked=false,locked=false,log=[];
+let mode="idle",cur=null,curIdx=0,done=[],zOf=[],npcs=[],raf=0,last=0,stc=0,DT=.016,camX=0,camY=180;
+const keys={},P={x:80,y:340,f:0,t:0,mv:false};
+try{unlocked=localStorage.getItem("ci_done")==="1"}catch(e){}
+
+function show(id){
+  ["title","how","game","roast","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+  ambApply();
+  if(id==="title"){$("bQuick").disabled=!unlocked;$("lock").classList.toggle("hide",unlocked);startTitle()}
+}
+
+/* ===== 4) ภาพพิกเซล: หน้าเริ่มเกม ===== */
+const tcx=$("tc").getContext("2d");
+const R=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
+function cloud(c,x,y,w){R(c,x+4,y+4,w-8,6,"#fff");R(c,x,y+6,w,5,"#fff");R(c,x+8,y,w*.5,6,"#fff");R(c,x+2,y+11,w-4,2,"#d3ebfa")}
+function pine(c,x,base,h,col,dark){
+  for(let r=0;r<h;r+=3){const w=4+Math.round(r*.7);R(c,x-w/2,base-h+r,w,3,col)}
+  R(c,x-1,base-3,3,3,dark);
+}
+function school(c,t){
+  const O="#4a2a14",x0=6;
+  R(c,x0,64,70,36,O);R(c,x0+1,65,68,34,"#f3dfb8");                       // ตัวตึก
+  for(let k=0;k<10;k++){R(c,x0-4+(9-k),54+k,78-2*(9-k),1,"#c0392b")}      // หลังคา
+  R(c,x0-4,64,78,1,"#7a1f16");
+  [[16,57],[30,58],[52,57],[64,58]].forEach(d=>R(c,d[0],d[1],2,2,"#fff"));
+  R(c,33,42,16,14,O);R(c,34,43,14,12,"#f3dfb8");                          // หอนาฬิกา
+  R(c,36,45,10,8,O);R(c,37,46,8,6,"#fff");R(c,41,47,1,3,O);R(c,41,49,2,1,O);
+  for(let k=0;k<5;k++)R(c,33+k*2,38+(4-k),16-k*4,1,"#c0392b");
+  R(c,41,20,1,22,O);                                                       // เสาธง
+  const st=[["#c0392b",2],["#fff",1],["#2c4a9a",3],["#fff",1],["#c0392b",2]];
+  for(let col=0;col<16;col++){let y=21+Math.round(Math.sin((still?0:t/220)+col*.55));
+    st.forEach(s=>{R(c,42+col,y,1,s[1],s[0]);y+=s[1]})}
+  R(c,36,82,12,18,O);R(c,37,83,10,17,"#b5772f");R(c,45,92,1,2,"#ffd36a");   // ประตู
+  R(c,33,98,18,2,"#9aa7b0");
+  [12,24,54,64].forEach(x=>{R(c,x-1,71,10,10,O);R(c,x,72,8,8,"#7fd0f5");R(c,x+3,72,1,8,O);R(c,x,75,8,1,O)});
+  R(c,22,64,38,0,O);c.font="bold 7px Mali,sans-serif";c.textAlign="center";c.fillStyle=O;c.fillText("โรงเรียน",41,79);
+}
+function drawTitle(t){
+  const c=tcx,tt=still?0:t;c.imageSmoothingEnabled=false;
+  ["#4fb3e8","#62bfee","#79cbf1","#92d7f2","#a9e1f1","#bdeaed","#c9efe6","#d6f3e6"].forEach((b,k)=>R(c,0,k*14,288,14,b));
+  c.save();c.translate(0,12);
+  [[20,14,26],[120,24,34],[205,8,30]].forEach((cl,k)=>cloud(c,((cl[0]+tt/900*(6+k*3))%348)-30,cl[1],cl[2]));
+  [[96,100,34,"#a8e6cf"],[150,100,30,"#a8e6cf"],[200,100,46,"#8fdcc0"],[238,100,28,"#a8e6cf"],[270,100,38,"#8fdcc0"]].forEach(p=>pine(c,p[0],p[1],p[2],p[3],"#7a5a3a"));
+  R(c,0,100,288,4,"#6fd36a");R(c,0,104,288,3,"#3fa74a");R(c,0,107,288,14,"#8a5a3c");R(c,0,121,288,30,"#5b3a4e");
+  for(let x=2;x<288;x+=7)R(c,x,100,2,1,"#b4f09a");
+  for(let x=4;x<288;x+=11){R(c,x,110+(x%3)*3,3,2,"#6b4430");R(c,x+5,123+(x%4)*4,3,2,"#7a4a66")}
+  school(c,tt);
+  for(let x=84;x<142;x+=8)R(c,x,88,3,12,"#b5772f");R(c,84,91,58,2,"#c98b3a");R(c,84,96,58,2,"#c98b3a");  // รั้ว
+  R(c,264,86,2,14,"#8a5a3c");R(c,256,80,18,8,"#c98b3a");R(c,260,83,9,2,"#c0392b");R(c,267,82,1,4,"#c0392b");R(c,272,96,9,4,"#9aa7b0"); // ป้าย
+  c.restore();
+}
+let tRaf=0;
+function startTitle(){if(!tRaf)tRaf=requestAnimationFrame(titleLoop)}
+function titleLoop(t){if($("title").classList.contains("hide")){tRaf=0;return}drawTitle(t);tRaf=requestAnimationFrame(titleLoop)}
+
+/* ===== 5) โลกในเกม: ตึก 2 ชั้นแบบพิกเซล ===== */
+const cv=$("cv"),cx=cv.getContext("2d");
+const FH=190,RW=160,W=800,SX=[290,610];
+const LAY={0:[0,0],4:[1,0],7:[2,0],8:[3,0],6:[4,0],1:[0,1],2:[1,1],3:[2,1],5:[3,1],9:[4,1]}; // โซน -> [คอลัมน์, ชั้น]
+const ft=f=>f?0:FH;
+const WOOD=["#c9a46a","#b98f54"],GRASS=["#7cc15a","#6db04e"];
+// ชื่อ, regex จับสถานที่, สีผนัง, พื้น, ของตกแต่ง [x,y,w,h,สี]
+const ZN=[
+   ["หน้าเสาธง",/ประตู|เสาธง|ป้ายรถเมล์|หน้าโรงเรียน/,"#a9dcf2",GRASS,[[16,50,10,68,"#8a5a3c"],[134,50,10,68,"#8a5a3c"],[16,44,128,8,"#4a2a14"]]],
+   ["ห้องเรียน",/ห้องเรียน/,"#b9ead9",WOOD,[[40,34,80,40,"#2f6b4f"],[38,32,84,2,"#8a5a3c"],[38,74,84,2,"#8a5a3c"],[50,50,20,2,"#fff"],[40,100,30,4,"#8a5a3c"],[44,104,4,14,"#8a5a3c"],[66,104,4,14,"#8a5a3c"]]],
+   ["ทางเดินอาคารเรียน",/ทางเดิน/,"#cfe0f5",WOOD,[[20,50,24,68,"#4a7fc0"],[46,50,24,68,"#4a7fc0"],[72,50,24,68,"#4a7fc0"],[100,50,24,68,"#4a7fc0"],[128,50,24,68,"#4a7fc0"]]],
+   ["ห้องพักครู",/ห้องพักครู|ห้องธุรการ/,"#e6c6d9",WOOD,[[30,86,50,6,"#8a5a3c"],[34,92,4,26,"#8a5a3c"],[72,92,4,26,"#8a5a3c"],[44,70,16,16,"#3a3a4a"],[100,40,40,78,"#8a5a3c"],[104,46,32,10,"#c0392b"],[104,62,32,10,"#3f8f5a"]]],
+   ["โรงอาหาร",/โรงอาหาร/,"#f6d9a0",WOOD,[[20,84,70,8,"#8a5a3c"],[20,92,70,26,"#b5772f"],[30,70,8,14,"#c0392b"],[100,90,50,5,"#8a5a3c"],[106,95,4,23,"#8a5a3c"],[140,95,4,23,"#8a5a3c"]]],
+   ["ห้องสมุด",/ห้องสมุด/,"#c9b8e6",WOOD,[[14,36,60,82,"#8a5a3c"],[18,40,52,10,"#c0392b"],[18,56,52,10,"#4a7fc0"],[18,72,52,10,"#3f8f5a"],[18,88,52,10,"#f5b83d"],[86,36,60,82,"#8a5a3c"],[90,40,52,10,"#f5b83d"],[90,56,52,10,"#9b5de5"],[90,72,52,10,"#c0392b"],[90,88,52,10,"#4a7fc0"]]],
+   ["ห้องน้ำ/หลังโรงเรียน",/ห้องน้ำ/,"#a8e0e6",WOOD,[[20,50,40,68,"#6ec6c6"],[64,50,40,68,"#6ec6c6"],[108,50,40,68,"#6ec6c6"],[36,100,8,4,"#fff"]]],
+   ["สนาม",/สนาม/,"#a9dcf2",GRASS,[[20,60,4,58,"#fff"],[20,60,40,4,"#fff"],[56,60,4,58,"#fff"],[110,100,14,14,"#fff"],[114,104,6,6,"#4a2a14"]]],
+   ["หอประชุม",/หอประชุม/,"#d9b3b3",WOOD,[[20,40,120,78,"#8f2f3f"],[60,40,40,78,"#c0455a"],[20,100,120,18,"#8a5a3c"]]],
+   ["ห้องศิลปะ",/ห้องศิลปะ/,"#f4c6dc",WOOD,[[30,60,50,40,"#fff"],[28,58,54,2,"#8a5a3c"],[40,64,12,10,"#c0392b"],[58,70,14,10,"#4a7fc0"],[50,100,4,18,"#8a5a3c"],[110,86,30,6,"#8a5a3c"],[114,92,4,26,"#8a5a3c"],[132,92,4,26,"#8a5a3c"]]]
+];
+
+// สไปรต์นักเรียน 10x13 + ขา 4 แถว (3 ท่า)
+const SPR=["...OOOO...","..OHHHHO..",".OHHHHHHO.",".OSSSSSSO.",".OSESSESO.",".OSSSSSSO.","..OSSSSO..",
+ ".OOTTTTOO.",".OTTTTTTO.","OSTTTTTTSO","OSTTTTTTSO",".OTTTTTTO.","..OPPPPO.."];
+const LEG=[["..OPOOPO..","..OP..PO..","..OK..KO..","..OO..OO.."],
+ ["..OPOOPO..","..OP...PO.","..OK...KO.","..OO...OO."],
+ ["..OPOOPO..",".OP...PO..",".OK...KO..",".OO...OO.."]];
+const SH=["#ffd23f","#e63946","#2a9d8f","#f4a261","#9b5de5","#4cc9f0"];
+function spr0(x,y,fr,shirt,hair){
+  x=Math.round(x);y=Math.round(y);
+  const pal={O:"#3b2a2a",H:hair,S:"#f2c9a0",E:"#2b1d14",T:shirt,P:"#3a5fb0",K:"#fff"};
+  const rows=SPR.concat(LEG[fr]),bob=(fr===0&&!still)?(Math.floor(performance.now()/450)&1):0;
+  R(cx,x-11,y-2,22+Math.round(SL*38),3,"rgba(0,0,0,"+(.25+SL*.1)+")");
+  rows.forEach((r,j)=>{for(let k=0;k<10;k++){const ch=r[k];if(ch!=="."){cx.fillStyle=pal[ch];cx.fillRect(x-15+k*3,y-rows.length*3+j*3-(j<13?bob:0),3,3)}}});
+}
+function bang(x,y){R(cx,x-5,y-13,11,13,"#4a2a14");R(cx,x-4,y-12,9,11,"#fff");R(cx,x-1,y-10,3,6,"#c0392b");R(cx,x-1,y-3,3,2,"#c0392b")}
+
+/* ===== 6) เริ่มเกม / วนเล่น ===== */
+function begin(qk){
+  quick=qk;list=qk?sh(Q).slice(0,10):Q.slice();i=0;log=[];prank=0;mids=0;rep=50;vol=0;eve=Math.random()<.5?"rain":"golden";clk=465;tOff=0;hasUmb=false;PT=[];birds=[];bT=5;
+  pts={R:0,K:0,D:0,S:0};max={R:0,K:0,D:0,S:0};
+  show("game");updateHud();startRoam();
+}
+function startRoam(){
+  done=list.map(()=>false);zOf=list.map(d=>ZN.findIndex(z=>z[1].test(d[1])));
+  P.x=80;P.f=0;P.y=ft(0)+150;P.mv=false;stc=0;camY=180;curRoom=-1;mini.flag=mini.nap=mini.queue=mini.chore=0;
+  npcs=list.map((d,j)=>{const [c,f]=LAY[zOf[j]];
+    const n={j,c,f,x:c*RW+24+Math.random()*(RW-48),y:ft(f)+130+Math.random()*40,t:Math.random()*6,w:Math.random()*2,mv:false,col:SH[j%SH.length]};
+    n.tx=n.x;n.ty=n.y;return n});
+  resume();
+}
+function resume(){
+  mode="roam";$("panel").classList.add("hide");$("sy").textContent="";
+  $("prog").textContent="ตอบแล้ว "+i+"/"+list.length;
+  $("ht").textContent="เดินสำรวจได้ตามใจ ลอดประตูห้อง ขึ้นลงบันไดด้วยปุ่มขึ้น/ลง แล้วแตะนักเรียนที่มี ! เหนือหัว (หรือแตะกระดานดำ/ไม้กวาดในห้องเรียนเพื่อทำเวร)";
+  if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}
+}
+function stepNpc(n,dt){
+  const out=OUT.includes(zOf[n.j]);
+  if(n.umb===undefined)n.umb=Math.random()<.5;
+  const run=RAIN&&out&&!n.umb;                                     // ฝนตก: คนไม่มีร่มวิ่งหลบใต้ชายคา
+  if(run&&!n.sh){n.sh=true;n.tx=n.c*RW+rr(20,52);n.ty=ft(n.f)+rr(132,164);n.w=0}
+  if(!run&&n.sh){n.sh=false;n.w=.4}
+  if(n.w>0){n.w-=dt;n.mv=false;return}
+  const dx=n.tx-n.x,dy=n.ty-n.y,d=Math.hypot(dx,dy);
+  if(d<2){if(run){n.mv=false;n.w=6;return}n.w=.5+Math.random()*2.4;n.tx=n.c*RW+22+Math.random()*(RW-44);n.ty=ft(n.f)+130+Math.random()*40;n.mv=false;return}
+  const sp=run?64:28;n.x+=dx/d*sp*dt;n.y+=dy/d*sp*dt;n.t+=dt*(run?14:9);n.mv=true;
+}
+function loop(t){
+  if($("game").classList.contains("hide")){raf=0;return}
+  const dt=Math.min(.05,(t-last)/1000);last=t;DT=dt;
+  npcs.forEach(n=>{if(!done[n.j])stepNpc(n,dt)});
+  weatherUpdate(dt);
+  if(mode==="roam"){
+    const dx=(keys.arrowright||keys.d||keys.dpadright?1:0)-(keys.arrowleft||keys.a||keys.dpadleft?1:0);
+    const dy=(keys.arrowdown||keys.s||keys.dpaddown?1:0)-(keys.arrowup||keys.w||keys.dpadup?1:0);
+    P.mv=!!(dx||dy);stc-=dt;
+    if(P.mv){stepT-=dt;if(stepT<=0){snd("step");stepT=.28}}
+    if(dy&&stc<=0&&SX.some(s=>Math.abs(P.x-s)<26)){                       // ขึ้น/ลงบันได
+      if(dy<0&&P.f===0){P.f=1;P.y=ft(1)+150;stc=.6;snd("stairs")}
+      else if(dy>0&&P.f===1){P.f=0;P.y=ft(0)+150;stc=.6;snd("stairs")}
+    }
+    if(P.mv){
+      const m=Math.hypot(dx,dy*.6),y0=ft(P.f);
+      let nx=P.x+dx/m*95*dt,ny=Math.max(y0+128,Math.min(y0+172,P.y+dy/m*60*dt));
+      for(let k=1;k<5;k++){const wx=RW*k;                                   // ผนังกั้น: ผ่านได้เฉพาะช่องประตู
+        if(((P.x<wx-5&&nx>=wx-5)||(P.x>wx+5&&nx<=wx+5))&&(ny<y0+134||ny>y0+168))nx=P.x}
+      P.x=Math.max(14,Math.min(W-14,nx));P.y=ny;P.t+=dt*10;
+    }
+  }
+  if(mode==="roam"){const r=roomOf();if(r!==curRoom){curRoom=r;enterRoom(r)}}
+  draw(t);raf=requestAnimationFrame(loop);
+}
+function room(z,k){
+  const [c,f]=LAY[k],x0=c*RW,y0=ft(f),cnt=list.filter((d,j)=>!done[j]&&zOf[j]===k).length;
+  R(cx,x0,y0,RW,118,z[2]);
+  for(let y=6;y<118;y+=12)R(cx,x0,y0+y,RW,1,"rgba(0,0,0,.07)");           // เส้นผนัง
+  for(let a=0;a<RW;a+=16)for(let b=0;b<4;b++)R(cx,x0+a,y0+118+b*14,16,14,((a/16+b)&1)?z[3][0]:z[3][1]); // กระเบื้อง
+  z[4].forEach(p=>{R(cx,x0+p[0],y0+p[1],p[2],p[3],p[4])});
+  if(k===1){R(cx,x0+8,y0+34,26,36,"#4a2a14");R(cx,x0+10,y0+36,22,32,WINC);R(cx,x0+20,y0+36,2,32,"#4a2a14");R(cx,x0+10,y0+51,22,2,"#4a2a14");
+    if(SUN>.05)for(let r=0;r<4;r++)R(cx,x0+12+r*6,y0+118+r*5,26,5,"rgba(255,250,190,"+(.2*SUN)+")")}     // หน้าต่าง + แสงตกพื้น
+  if(OUT.includes(k)){R(cx,x0+14,y0+98,46,5,"#c0392b");R(cx,x0+14,y0+103,46,2,"#7a1f16");R(cx,x0+16,y0+105,2,13,"#4a2a14");R(cx,x0+56,y0+105,2,13,"#4a2a14")}   // ชายคาให้หลบฝน
+  const txt=z[0]+(cnt?" ("+cnt+")":zOf.includes(k)?" ✓":"");
+  cx.font="bold 11px Mali,sans-serif";cx.textAlign="center";cx.lineWidth=3;cx.strokeStyle="#4a2a14";
+  cx.strokeText(txt,x0+RW/2,y0+16);cx.fillStyle="#fff3cf";cx.fillText(txt,x0+RW/2,y0+16);
+}
+function draw(t){
+  const cw=320,ch=200;
+  camX=Math.max(0,Math.min(W-cw,P.x-cw/2));camY+=((P.f?0:180)-camY)*Math.min(1,DT*6);
+  cx.imageSmoothingEnabled=false;
+  R(cx,0,0,cw,ch,"#8fd5f0");
+  cx.save();cx.translate(-Math.round(camX),-Math.round(camY));
+  ZN.forEach(room);
+  for(let f=0;f<2;f++){const y0=ft(f);
+    R(cx,0,y0+176,W,14,"#4a2a14");R(cx,0,y0+176,W,3,"#8a5a3c");           // พื้นชั้น
+    for(let k=0;k<=5;k++){const x=k*RW;
+      if(k===0||k===5)R(cx,x-3,y0,6,176,"#4a2a14");
+      else{R(cx,x-3,y0,6,134,"#4a2a14");R(cx,x-3,y0+168,6,8,"#4a2a14");R(cx,x-1,y0,2,134,"#6b4430");if(SL>0)R(cx,x+3,y0+118,Math.round(SL*26),58,"rgba(40,20,60,.16)")}}
+    SX.forEach(s=>{
+      for(let k=0;k<5;k++){R(cx,s-21+k*8,y0+169-(k+1)*10,9,(k+1)*10+1,"#4a2a14");R(cx,s-20+k*8,y0+170-(k+1)*10,7,(k+1)*10,"#b5772f");R(cx,s-20+k*8,y0+170-(k+1)*10,7,2,"#e0a85a")}
+      const by=Math.round(Math.sin(t/250)*2);
+      for(let r=0;r<5;r++){const w=2*r+1,yy=y0+86+by+(f?4-r:r);R(cx,s-r-1+1,yy+1,w,1,"#4a2a14");R(cx,s-r,yy,w,1,"#f5b83d")}
+    });
+  }
+  R(cx,133,54,3,64,"#8a5a3c");R(cx,128,112,13,10,"#f5b83d");R(cx,128,119,13,3,"#c98b3a");          // ไม้กวาดในห้องเรียน
+  R(cx,104,FH+100,16,18,"#6b4430");R(cx,105,FH+101,14,2,"#8a5a3c");                                   // ที่เสียบร่มหน้าเสาธง
+  if(!hasUmb){R(cx,109,FH+76,4,24,"#c0392b");R(cx,110,FH+72,2,4,"#4a2a14");bang(112,FH+68+Math.round(Math.sin(t/200+2)*2))}
+  if(mini.chore<2){bang(80,32+Math.round(Math.sin(t/200)*2));bang(134,52+Math.round(Math.sin(t/200+1)*2))}   // จุดทำเวร
+  const L=npcs.filter(n=>!done[n.j]).map(n=>({y:n.y,f:()=>{
+    const pu=(Math.floor(t/300)&1);R(cx,n.x-12,n.y,24,1,pu?"#ffd23f":"#c0392b");R(cx,n.x-9,n.y+1,18,1,pu?"#c0392b":"#ffd23f");   // เส้นกะพริบที่พื้น บอกจุดคำถาม
+    const um=RAIN&&OUT.includes(zOf[n.j])&&n.umb;spr(n.x,n.y,n.mv?1+(Math.floor(n.t/1.2)&1):0,n.col,"#2b1d14",um?"umb":null);bang(Math.round(n.x),Math.round(n.y-(um?68:58)+Math.sin(t/180+n.j)*2))}}));
+  L.push({y:P.y,f:()=>spr(P.x,P.y,P.mv?1+(Math.floor(P.t/1.2)&1):0,"#ffffff","#2b1d14",RAIN&&OUT.includes(roomOf())?(hasUmb?"umb":"hand"):null)});
+  L.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
+  drawParticles();
+  cx.restore();
+  drawSky(t);
+}
+
+/* ===== 7) สถานการณ์ / คะแนน ===== */
+function rate(t){
+  if(BAD_WORDS.test(t))return 0;
+  if(GOOD_WORDS.test(t))return 2;
+  return 1;
+}
+function pickNpc(n){if(mode!=="roam"||done[n.j])return;curIdx=n.j;cur=list[n.j];mode="ask";P.mv=false;snd("alert");ask(cur)}
+function ask(d){
+  $("q").textContent=d[2];$("opts").innerHTML="";locked=false;$("ft").value="";$("ft").disabled=false;
+  sh([[d[4],2],[d[5],1],[d[6],0]]).forEach(o=>{
+    const b=document.createElement("button");b.className="opt";b.textContent=o[0];b.dataset.s=o[1];
+    b.onclick=()=>pick(b,d);$("opts").appendChild(b)});
+  $("next").classList.add("hide");$("panel").classList.toggle("rainy",RAIN);$("panel").classList.remove("hide");
+  $("panel").scrollIntoView({block:"nearest",behavior:still?"auto":"smooth"});
+}
+function pick(b,d,free){
+  if(locked)return;locked=true;
+  const s=free?free.s:+b.dataset.s;
+  log.push({d:d,s:s,t:free?free.t:b.textContent,f:!!free});$("ft").disabled=true;
+  pts[d[3]]+=s;max[d[3]]+=2;if(s===0)prank++;if(s===1)mids++;
+  document.querySelectorAll(".opt").forEach(x=>{x.disabled=true;x.classList.add(["bad","mid","ok"][x.dataset.s])});
+  $("sy").textContent=["(T_T)","(-_-)","(^_^)"][s];snd("pen");setTimeout(()=>snd(["bad","mid","ok"][s]),180);
+  const n=$("next");n.textContent=i===list.length-1?"ดูผล":"ไปต่อ";n.classList.remove("hide");n.focus();
+}
+function roast(){
+  const w=log.filter(x=>x.f||x.s===0);
+  const G=ROAST_GENERIC,F=ROAST_FREE;
+  const box=$("rList");box.innerHTML="";$("rEmo").textContent=w.length?"(¬‿¬)":"(^‿^)";
+  if(!w.length)box.innerHTML='<div class="rq">5 ข้อที่ผ่านมาเรียบร้อยเกินไปจนแซวไม่ออก ลองตอบแปลกๆ บ้างก็ได้นะ ครูไม่ว่า (มั้ง)</div>';
+  if(w.length){const x=pk(w),q=document.createElement("div");q.className="rq";
+    q.textContent=x.f?pk(F):pk(G);box.appendChild(q)}   // แซวแค่ประโยคเดียว
+  snd("roast");show("roast");
+}
+function end(){
+  const tot=Object.values(pts).reduce((a,b)=>a+b,0),mx=Object.values(max).reduce((a,b)=>a+b,0);
+  const p=Math.round(tot/mx*100),pc=k=>max[k]?pts[k]/max[k]:0;
+  const top=Object.keys(TR).sort((a,b)=>pc(b)-pc(a))[0];
+  const N={R:["เด็กสุภาพนอบน้อม","ไหว้สวย พูดจาไพเราะ ผู้ใหญ่เอ็นดู"],K:["เด็กใจดีมีน้ำใจ","เห็นใครลำบากแล้วต้องเข้าไปช่วยก่อนเสมอ"],D:["เด็กมีวินัย","รักษากติกาและรับผิดชอบหน้าที่ได้ดี"],S:["เด็กอ่านบรรยากาศเก่ง","ใส่ใจส่วนรวม รู้ว่าอะไรควรไม่ควร"]}[top];
+  const L=list.length,lv=p>=90&&prank<=1?"ประธานนักเรียนผู้ทรงเกียรติ":p>=75?"เด็กดีศรีโรงเรียน":prank>=Math.ceil(L*.35)?"ตัวตึงหลังห้อง":mids>=Math.ceil(L*.4)?"นินจาเนียนทุกสถานการณ์":p>=50?"เด็กไทยฝึกหัด":"สายปั่นประจำห้อง";
+  $("mtag").textContent=quick?"บททดสอบรวบรัด":"ผลทดสอบสังคม";
+  $("pct").textContent=p+"%";$("etitle").textContent=lv+" · "+N[0];
+  $("msg").textContent=N[1]+" (คะแนนความเป็นเด็กไทยของคุณ)";
+  $("bars").innerHTML=Object.keys(TR).filter(k=>max[k]).map(k=>`<div class="row"><b><span>${TR[k]}</span><span>${Math.round(pc(k)*100)}%</span></b><div class="tr"><i style="width:${pc(k)*100}%"></i></div></div>`).join("");
+  $("bars").insertAdjacentHTML("beforeend",'<div class="row"><b><span>ความปั่น</span><span>'+Math.round(prank/L*100)+'%</span></b><div class="tr"><i style="width:'+prank/L*100+'%;background:#c0392b"></i></div></div>');
+  $("bars").insertAdjacentHTML("beforeend",'<div class="row"><b><span>ชื่อเสียง</span><span>'+rep+'</span></b><div class="tr"><i style="width:'+rep+'%"></i></div></div><div class="row"><b><span>จิตอาสา</span><span>'+vol+' ครั้ง</span></b></div>');
+  if(!quick){unlocked=true;try{localStorage.setItem("ci_done","1")}catch(e){}}
+  snd("end");show("end");
+}
+
+/* ===== 7.5) มินิเกมย่อย: ลายเส้นสมุดโน้ต เล่นสั้นๆ 5-10 วินาที ===== */
+const MC=$("mc"),mx=MC.getContext("2d"),INK="#1d2b53",RED="#e63946",PAPER="#fdfcf7";
+let G=null,mraf=0,mlast=0,curRoom=-1;
+const mini={flag:0,nap:0,queue:0,chore:0};          // นับจำนวนครั้งที่เล่นแล้วในรอบนี้
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const K=(...n)=>n.some(k=>keys[k]);
+
+// ตัวช่วยวาดลายเส้น
+function ink(w,c){mx.strokeStyle=c||INK;mx.lineWidth=w||2.5;mx.lineCap="round";mx.lineJoin="round";mx.fillStyle=c||INK}
+function line(a,b,c,d,w,col){ink(w,col);mx.beginPath();mx.moveTo(a,b);mx.lineTo(c,d);mx.stroke()}
+function circ(x,y,r,fill,col){ink(2.5,col);mx.beginPath();mx.arc(x,y,r,0,7);if(fill){mx.fillStyle=fill;mx.fill()}mx.stroke()}
+function box(x,y,w,h,fill,col,wd){ink(wd||2.5,col);if(fill){mx.fillStyle=fill;mx.fillRect(x,y,w,h)}mx.strokeRect(x,y,w,h)}
+function say(t,x,y,col,size,al){mx.font=(size||11)+"px Mali,sans-serif";mx.fillStyle=col||INK;mx.textAlign=al||"left";mx.fillText(t,x,y)}
+function man(x,y,col,o){                                // คนลายเส้น (y = เท้า)
+  o=o||{};const s=o.sway||0;
+  circ(x+s,y-46,8,PAPER,col);line(x+s,y-38,x,y-16,2.5,col);
+  line(x+s*.8,y-34,x-10,y-22-(o.up||0),2.5,col);line(x+s*.8,y-34,x+10,y-22,2.5,col);
+  line(x,y-16,x-6,y,2.5,col);line(x,y-16,x+6,y,2.5,col);
+  ink(1,col);
+  if(o.back){mx.beginPath();mx.arc(x+s,y-48,8,Math.PI,0);mx.fill()}else{mx.fillRect(x+s-3.5,y-48,2,2);mx.fillRect(x+s+2,y-48,2,2)}
+}
+
+const MINI={
+ /* 1) เคารพธงชาติ: ประคองเข็มให้อยู่กลางจนเพลงชาติจบ */
+ flag:{name:"มินิเกมเคารพธงชาติ",trait:"R",dur:8,
+  title:()=>"08:00 น. · เคารพธงชาติ",tip:()=>"กด ◀ ▶ ประคองเข็มให้อยู่ตรงกลางจนเพลงชาติจบ",
+  init:g=>{g.p=0;g.v=0;g.slip=0},
+  step:(g,dt)=>{
+    const d=(K("arrowright","d","dpadright")?1:0)-(K("arrowleft","a","dpadleft")?1:0);
+    g.v+=(Math.sin(g.t*2.3)*1.1+Math.sin(g.t*5.1+1)*.7)*dt*2.6+d*3.4*dt;
+    g.v*=Math.pow(.35,dt);g.p+=g.v*dt;
+    if(Math.abs(g.p)>=1){g.slip++;g.p=0;g.v=0;snd("miss")}
+  },
+  draw:g=>{
+    line(40,16,40,112,3);box(42,18,54,30,"#fff",INK,2);mx.fillStyle=RED;mx.fillRect(43,19,52,6);mx.fillRect(43,41,52,6);mx.fillStyle="#2c4a9a";mx.fillRect(43,28,52,10);
+    man(236,108,RED,{sway:g.p*10});
+    const gx=30,gw=240,gy=124;
+    mx.fillStyle="rgba(230,57,70,.25)";mx.fillRect(gx,gy-9,gw,18);
+    mx.fillStyle="rgba(245,184,61,.4)";mx.fillRect(gx+gw*.15,gy-9,gw*.7,18);
+    mx.fillStyle="rgba(42,157,143,.5)";mx.fillRect(gx+gw*.375,gy-9,gw*.25,18);
+    box(gx,gy-9,gw,18,null,INK,2);
+    const nx=gx+gw/2+g.p*gw/2;ink(2.5,RED);mx.beginPath();mx.moveTo(nx,gy-14);mx.lineTo(nx-6,gy-24);mx.lineTo(nx+6,gy-24);mx.closePath();mx.fill();line(nx,gy-14,nx,gy+9,2.5,RED);
+    say("ความนิ่ง",gx,gy-30);say("เพลงชาติ",gx,148);
+    box(gx+52,141,gw-52,9,null,INK,2);mx.fillStyle=INK;mx.fillRect(gx+52,141,(gw-52)*Math.min(1,g.t/8),9);
+  },
+  result:g=>g.slip===0?{s:2,text:"",rep:5,msg:"ยืนนิ่งสง่างามจนเพลงชาติจบ ครูเวรพยักหน้าให้ (ชื่อเสียง +5)"}
+    :g.slip===1?{s:1,text:"",rep:0,msg:"เซไปครั้งหนึ่ง แต่รอดสายตาครูเวร"}
+    :{s:0,text:"ขยับตัวกลางเพลงชาติ",rep:-10,msg:"ตัวขยับหลายครั้ง ครูเวรจดชื่อไว้ (ชื่อเสียง -10)"}},
+
+ /* 2) แอบงีบ: ค้าง Space พักสายตา ปล่อยก่อนครูหัน */
+ nap:{name:"มินิเกมแอบงีบ",trait:"S",dur:10,
+  title:()=>"คาบเรียน · แอบพักสายตา",tip:()=>"ค้าง Space เพื่อพักสายตา แต่ต้องปล่อยก่อนครูหันมา (เมื่อเห็น !)",
+  init:g=>{g.e=0;g.st=0;g.tm=1+Math.random()*.8;g.hold=false;g.caught=false},
+  step:(g,dt)=>{
+    g.hold=K(" ");g.tm-=dt;
+    if(g.st===0&&g.tm<=0){g.st=1;g.tm=.75;snd("alert")}
+    else if(g.st===1&&g.tm<=0){g.st=2;g.tm=1}
+    else if(g.st===2&&g.tm<=0){g.st=0;g.tm=1.2+Math.random()*1.8}
+    if(g.hold){if(g.st===2){g.caught=true;g.end=true}else g.e=Math.min(100,g.e+30*dt)}
+    if(g.e>=100)g.end=true;
+  },
+  draw:g=>{
+    box(14,12,150,72,PAPER,INK,2);[24,38,52,66].forEach((y,k)=>line(24,y,24+90-k*10+(g.st===0?Math.sin(g.t*8)*6:0),y,2,"#7a8fb8"));
+    const tx=212,front=g.st===2;man(tx,100,INK,{back:!front,up:g.st===0?10+Math.sin(g.t*10)*5:0});
+    if(front){line(tx-14,60,tx-24,54,2,RED);line(tx+14,60,tx+24,54,2,RED)}
+    if(g.st===1)say("!",tx-5,42+Math.sin(g.t*20)*2,RED,28);
+    box(30,138,110,6,"#fff",INK,2);                       // โต๊ะ
+    if(g.hold){circ(84,124,8,PAPER,RED);line(84,132,84,140,2.5,RED);say("z z z",98,118,INK,12)}
+    else{man(84,138,RED)}
+    say("พลัง",178,134);box(178,138,100,10,null,INK,2);mx.fillStyle=RED;mx.fillRect(178,138,g.e,10);
+  },
+  result:g=>g.caught?{s:0,text:"แอบหลับโดนครูจับได้",rep:-8,msg:"ครูหันมาพอดี! โดนเรียกตอบคำถามกลางห้อง (ชื่อเสียง -8)"}
+    :g.e>=100?{s:2,text:"",rep:0,msg:"พักสายตาจนพลังเต็ม เนียนสุดๆ ครูไม่รู้เลย"}
+    :{s:1,text:"",rep:0,msg:"ไม่โดนจับ แต่พักสายตาได้ไม่พอ"}},
+
+ /* 3) ต่อแถวโรงอาหาร: จับจังหวะโซนเขียว 3 ครั้งติด */
+ queue:{name:"มินิเกมต่อแถวโรงอาหาร",trait:"D",dur:10,
+  title:()=>"12:00 น. · ต่อแถวซื้อข้าว",tip:()=>"กดให้ตรงโซนสีเขียว 3 ครั้งติดกัน (Space หรือปุ่ม)",
+  init:g=>{g.x=0;g.dir=1;g.sp=.9;g.streak=0;g.flash=0;g.hit=0;g.miss=0},
+  step:(g,dt)=>{g.x+=g.dir*g.sp*dt;if(g.x>1){g.x=1;g.dir=-1}if(g.x<0){g.x=0;g.dir=1}g.flash=Math.max(0,g.flash-dt)},
+  press:g=>{
+    if(Math.abs(g.x-.5)<.12){g.streak++;g.hit++;g.sp+=.25;g.flash=.4;g.ok=true;snd("hit");if(g.streak>=3)g.end=true}
+    else{g.streak=0;g.miss++;g.sp=.9;g.flash=.4;g.ok=false;snd("miss")}
+  },
+  draw:g=>{
+    box(18,14,130,56,null,INK,2);for(let i=0;i<6;i++)line(18+i*22,14,18+i*22+8,24,2);
+    man(186,80,INK);ink(2.5);mx.beginPath();mx.arc(224,66,12,0,Math.PI);mx.stroke();line(212,66,236,66,2.5);
+    const gx=30,gw=240,gy=108;
+    mx.fillStyle="rgba(42,157,143,.5)";mx.fillRect(gx+gw*.38,gy-10,gw*.24,20);box(gx,gy-10,gw,20,null,INK,2);
+    circ(gx+gw*g.x,gy,8,RED,RED);
+    if(g.flash>0)say(g.ok?"เยี่ยม!":"พลาด!",150,gy-20,g.ok?"#2a9d8f":RED,14,"center");
+    say("ซื้อข้าวติดกัน",gx,146);for(let i=0;i<3;i++)circ(gx+100+i*26,142,8,i<g.streak?RED:null,INK);
+  },
+  result:g=>g.streak>=3?{s:2,text:"",rep:3,msg:"จับจังหวะครบ 3 ครั้งติด ได้ข้าวกะเพราไข่ดาวทันเวลา (วินัย เพิ่ม)"}
+    :g.hit>0?{s:1,text:"",rep:0,msg:"ซื้อข้าวทัน แต่จังหวะยังไม่คล่อง"}
+    :{s:0,text:"ซื้อข้าวไม่ทันจนหมดเวลาพัก",rep:-3,msg:"พลาดตลอด หมดเวลาพักเที่ยง (ชื่อเสียง -3)"}},
+
+ /* 4) เวรประจำวัน: ถูให้สะอาดใน 10 วินาที */
+ chore:{name:"มินิเกมเวรประจำวัน",trait:"K",dur:10,
+  title:g=>g.arg==="erase"?"เวรประจำวัน · ลบกระดานดำ":"เวรประจำวัน · กวาดพื้น",
+  tip:()=>"ลากเมาส์/นิ้วถูให้สะอาดภายใน 10 วินาที (หรือกดลูกศร)",
+  init:g=>{g.cells=[];for(let r=0;r<6;r++)for(let c=0;c<13;c++)if(Math.random()<.72)g.cells.push({x:20+(c+.5)*20,y:20+(r+.5)*18.3,d:1,j:Math.random()*6});
+    g.total=g.cells.length;g.left=g.total;g.cx=150;g.cy=75;g.down=false;g.sc=0},
+  step:(g,dt)=>{
+    let mv=false;
+    const dx=(K("arrowright","d")?1:0)-(K("arrowleft","a")?1:0),dy=(K("arrowdown","s")?1:0)-(K("arrowup","w")?1:0);
+    if(dx||dy){g.cx=clamp(g.cx+dx*150*dt,20,280);g.cy=clamp(g.cy+dy*150*dt,20,130);mv=true}
+    if(g.down&&g.px!=null){g.cx=clamp(g.px,20,280);g.cy=clamp(g.py,20,130);mv=true}
+    if(mv){let n=0;g.cells.forEach(c=>{if(c.d&&Math.hypot(c.x-g.cx,c.y-g.cy)<24){c.d=0;n++;g.left--}});
+      if(n&&performance.now()-g.sc>110){snd("scrub");g.sc=performance.now()}}
+    if(g.left<=g.total*.05)g.end=true;
+  },
+  draw:g=>{
+    const erase=g.arg==="erase";
+    box(20,20,260,110,erase?"#eef3fb":null,INK,3);
+    if(!erase)for(let y=38;y<130;y+=18)line(20,y,280,y,1,"#c9d6ea");
+    g.cells.forEach(c=>{if(c.d){const col=erase?"rgba(29,43,83,.6)":"#8a5a3c";ink(1.8,col);mx.beginPath();mx.moveTo(c.x-6,c.y);mx.lineTo(c.x-2,c.y-4+c.j%3);mx.lineTo(c.x+2,c.y+3);mx.lineTo(c.x+6,c.y-2);mx.stroke()}});
+    if(erase)box(g.cx-12,g.cy-6,24,12,"#fff",RED,2.5);else{line(g.cx,g.cy-30,g.cx,g.cy,3,RED);box(g.cx-9,g.cy,18,8,"#f5b83d",RED,2)}
+    const pc=1-g.left/g.total;say("สะอาด "+Math.round(pc*100)+"%",20,148);box(100,140,180,10,null,INK,2);mx.fillStyle="#2a9d8f";mx.fillRect(100,140,180*pc,10);
+  },
+  result:g=>{const pc=1-g.left/g.total;
+    return pc>=.85?{s:2,text:"",rep:6,vol:1,msg:"สะอาดเอี่ยมอ่อง ครูชมกลางห้อง (ชื่อเสียง +6, จิตอาสา +1)"}
+    :pc>=.5?{s:1,text:"",rep:2,msg:"ทำได้เกินครึ่ง ยังมีรอยเหลือนิดหน่อย (ชื่อเสียง +2)"}
+    :{s:0,text:"ทำเวรไม่เสร็จ ปล่อยให้เป็นหน้าที่คนอื่น",rep:-2,msg:"สะอาดไม่ถึงครึ่ง เวรนี้ต้องให้เพื่อนช่วยต่อ"}}}
+};
+
+function holdBtn(txt,key){const b=document.createElement("button");b.className="pbtn";b.textContent=txt;
+  const on=v=>e=>{e.preventDefault();keys[key]=v};b.addEventListener("pointerdown",on(true));
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,on(false)));return b}
+function buildCtl(kind){
+  const c=$("mgCtl");c.innerHTML="";
+  if(kind==="flag"){c.append(holdBtn("◀ ซ้าย","dpadleft"),holdBtn("ขวา ▶","dpadright"))}
+  if(kind==="nap")c.append(holdBtn("ค้างไว้เพื่อพักสายตา (Space)"," "));
+  if(kind==="queue"){const b=document.createElement("button");b.className="pbtn";b.textContent="กด! (Space)";b.addEventListener("pointerdown",e=>{e.preventDefault();if(G&&!G.fin)G.def.press(G)});c.append(b)}
+}
+function startMini(kind,arg){
+  if(mode!=="roam")return;
+  mode="mini";P.mv=false;Object.keys(keys).forEach(k=>keys[k]=false);mini[kind]++;
+  G={kind,arg,def:MINI[kind],t:0,end:false,fin:false};G.def.init(G);
+  $("mgT").textContent=G.def.title(G);$("mgI").textContent=G.def.tip(G);$("mgTime").textContent=G.def.dur+" วิ";
+  buildCtl(kind);$("mgRes").classList.add("hide");$("mg").classList.remove("hide");
+  if(document.activeElement)document.activeElement.blur();
+  snd("pen");mlast=performance.now();cancelAnimationFrame(mraf);mraf=requestAnimationFrame(mloop);
+}
+function mloop(t){
+  if(!G||G.fin)return;
+  const dt=Math.min(.05,(t-mlast)/1000);mlast=t;G.t+=dt;G.def.step(G,dt);
+  $("mgTime").textContent=Math.max(0,Math.ceil(G.def.dur-G.t))+" วิ";
+  if(G.t>=G.def.dur||G.end){finishMini();return}
+  drawMini();mraf=requestAnimationFrame(mloop);
+}
+function drawMini(){mx.clearRect(0,0,300,170);G.def.draw(G)}
+function finishMini(){
+  const r=G.def.result(G),T=G.def.trait;G.res=r;G.fin=true;
+  pts[T]+=r.s;max[T]+=2;if(r.s===0)prank++;if(r.s===1)mids++;       // นำผลไปรวมคะแนนบุคลิก
+  rep=clamp(rep+r.rep,0,100);vol+=r.vol||0;updateHud();
+  log.push({d:["",G.def.name,"",T],s:r.s,t:r.text,f:false,mini:true}); // เก็บไว้แซวในหน้าผลประเมิน
+  $("mgRt").textContent=r.msg;$("mgRes").classList.remove("hide");$("mgOk").focus();
+  snd(["bad","mid","ok"][r.s]);drawMini();
+}
+function closeMini(){
+  $("mg").classList.add("hide");[" ","dpadleft","dpadright"].forEach(k=>keys[k]=false);
+  const lostNap=G.kind==="nap"&&G.res.s===0;mode="roam";
+  if(lostNap){const pend=npcs.filter(n=>!done[n.j]);if(pend.length)pickNpc(pk(pend))}   // โดนครูเรียกตอบคำถาม
+}
+function updateHud(){$("stat").textContent="ชื่อเสียง "+rep+" · จิตอาสา "+vol+(hasUmb?" · ร่ม":"")}
+function roomOf(){const c=Math.floor(P.x/RW);return +Object.keys(LAY).find(k=>LAY[k][0]===c&&LAY[k][1]===P.f)}
+function enterRoom(r){                                  // ตัวกระตุ้นมินิเกมเมื่อเดินเข้าห้อง
+  if(mode!=="roam")return;
+  if(r===0&&mini.flag<1)startMini("flag");
+  else if(r===1&&mini.nap<2&&Math.random()<.6)startMini("nap");
+  else if(r===4&&mini.queue<2&&(mini.queue<1||Math.random()<.5))startMini("queue");
+}
+const CHORE_SPOTS=[{x:40,y:34,w:80,h:40,kind:"erase"},{x:124,y:50,w:20,h:68,kind:"sweep"}];   // กระดานดำ / ไม้กวาด (ในห้องเรียน)
+function choreAt(x,y){return CHORE_SPOTS.find(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h)}
+function mpos(e){const r=MC.getBoundingClientRect();G.px=(e.clientX-r.left)*300/r.width;G.py=(e.clientY-r.top)*170/r.height}
+MC.style.touchAction="none";
+MC.addEventListener("pointerdown",e=>{if(!G||G.fin)return;G.down=true;mpos(e);if(G.kind==="queue")G.def.press(G);try{MC.setPointerCapture(e.pointerId)}catch(_){}});
+MC.addEventListener("pointermove",e=>{if(G&&!G.fin)mpos(e)});
+["pointerup","pointercancel"].forEach(ev=>MC.addEventListener(ev,()=>{if(G)G.down=false}));
+$("mgOk").onclick=closeMini;
+$("ambBtn").onclick=()=>{ambOn=!ambOn;$("ambBtn").textContent=ambOn?"เสียงลม/ฝน: เปิด":"เสียงลม/ฝน: ปิด";$("ambBtn").setAttribute("aria-pressed",ambOn);ambApply()};
+
+/* ===== 7.8) สภาพอากาศและเอฟเฟกต์ธรรมชาติ (Particle System + เสียงบรรยากาศ ด้วย Web Audio) =====
+   เวลาในเกมเดินตามความคืบหน้า: 07:45 (เริ่ม) -> 17:30 (ตอบครบ)
+   ช่วงเช้า 07:45-09:00 ใบไม้/ดอกไม้+ลำแสง | กลางวัน 09:00-14:30 ละอองแสง | เย็น 15:30+ สุ่ม ฝนพรำ หรือ แสงยามเย็น
+   (กดปุ่ม T ในเกมเพื่อกระโดดข้ามช่วงเวลา สำหรับทดสอบ) */
+let clk=465,tOff=0,eve="rain",phase="morning",RAIN=false,rainAmt=0,SUN=1,SL=0,beam=1,WINC="#9fdcff";
+let hasUmb=false,PT=[],birds=[],bT=5,ambOn=true,AMB=null;
+const OUT=[0,7];                                          // โซนกลางแจ้ง: หน้าเสาธง, สนาม
+const PH_TXT={morning:"แจ่มใส",midday:"แดดจ้า",afternoon:"บ่ายแก่ๆ",rain:"ฝนพรำ",golden:"แสงยามเย็น"};
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.floor(m%60)).padStart(2,"0");
+const rr=(a,b)=>a+Math.random()*(b-a);
+function stops(){return [[465,[255,225,150,.10]],[540,[255,255,235,.03]],[870,[255,255,235,.04]],
+  [930,eve==="rain"?[70,105,145,.34]:[255,150,45,.26]],[1050,eve==="rain"?[60,90,130,.38]:[255,120,40,.30]]]}
+function tintAt(m){const S=stops();if(m<=S[0][0])return S[0][1];
+  for(let k=1;k<S.length;k++)if(m<=S[k][0]){const a=S[k-1],b=S[k],u=(m-a[0])/(b[0]-a[0]);return a[1].map((v,j)=>v+(b[1][j]-v)*u)}
+  return S[S.length-1][1]}
+
+function weatherUpdate(dt){
+  const target=clamp(465+clamp(list.length?i/list.length:0,0,1)*585+tOff,465,1050);
+  clk+=(target-clk)*Math.min(1,dt*1.5);
+  const old=phase,ev=clamp((clk-930)/30,0,1);
+  phase=clk<540?"morning":clk<870?"midday":clk<930?"afternoon":eve==="rain"?"rain":"golden";
+  RAIN=phase==="rain";rainAmt=RAIN?ev:0;
+  beam=clk<540?1-(clk-465)/75*.4:clk<930?.6-(clk-540)/390*.1:eve==="rain"?.5*(1-ev):.5+.3*ev;
+  SUN=RAIN?0:clamp(beam,0,1);SL=phase==="golden"?ev:phase==="afternoon"?(clk-870)/60*.2:0;
+  WINC=RAIN?"#8aa0b8":phase==="golden"?"#ffc27a":"#9fdcff";
+  const txt=hm(clk)+" น. · "+PH_TXT[phase];if($("clk").textContent!==txt)$("clk").textContent=txt;
+  if(phase!==old)ambApply();
+
+  const F=still?0:1,cnt={},add=[];PT.forEach(p=>cnt[p.type]=(cnt[p.type]||0)+1);
+  OUT.forEach(k=>{const [c,f]=LAY[k],x0=c*RW,y0=ft(f);
+    if(phase==="morning"&&Math.random()<dt*6*F&&(cnt.leaf||0)<45)   // ใบไม้/ดอกไม้ปลิวตามลม
+      add.push({type:"leaf",x:x0+rr(8,RW-8),y:y0+rr(0,30),vx:rr(10,26),vy:rr(14,26),fy:y0+rr(120,172),t:rr(0,6),fl:Math.random()<.3,a:1});
+    if(RAIN&&F)for(let n=Math.round(dt*110*rainAmt+Math.random());n>0&&(cnt.rain||0)<170;n--)   // เม็ดฝนเฉียงตามลม
+      add.push({type:"rain",x:x0+rr(10,RW+20),y:y0+rr(-10,60),vx:-26,vy:rr(160,215),fy:y0+rr(122,172)});
+  });
+  if(SUN>.3&&F&&Math.random()<dt*4&&(cnt.mote||0)<50){                // ละอองแสงลอยในบริเวณที่แดดส่อง
+    const lit=OUT.map(k=>({x:LAY[k][0]*RW,y:ft(LAY[k][1])+20,w:RW,h:110})).concat([{x:10,y:60,w:44,h:70}]),z=pk(lit);
+    add.push({type:"mote",x:z.x+rr(0,z.w),y:z.y+rr(0,z.h),vx:rr(-4,4),vy:rr(-5,2),t:rr(0,6),life:rr(3,6),age:0});
+  }
+  PT=PT.filter(p=>{
+    if(p.type==="leaf"){p.t+=dt*3;p.x+=(p.vx+Math.sin(p.t)*9)*dt;p.y+=p.vy*dt;if(p.y>=p.fy){p.a-=dt*1.6;p.y=p.fy}return p.a>0}
+    if(p.type==="rain"){p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.y>=p.fy){if(Math.random()<.55&&(cnt.rip||0)<26)add.push({type:"rip",x:p.x,y:p.fy,r:1,a:.7});return false}return true}
+    if(p.type==="rip"){p.r+=dt*14;p.a-=dt*1.4;return p.a>0}
+    p.age+=dt;p.t+=dt*2;p.x+=p.vx*dt;p.y+=p.vy*dt;return p.age<p.life;
+  }).concat(add);
+  bT-=dt;                                                              // ฝูงนกตอนแสงยามเย็น
+  if(phase==="golden"&&SL>.4&&bT<=0&&F){bT=rr(9,16);const y=rr(14,50),n=3+Math.floor(Math.random()*3);
+    for(let b=0;b<n;b++)birds.push({x:-10-b*14,y:y+(b%2?1:-1)*b*4,v:rr(34,46),t:rr(0,6)})}
+  birds=birds.filter(b=>{b.x+=b.v*dt;b.t+=dt*9;return b.x<340});
+}
+function drawParticles(){                                              // วาดในพิกัดโลก (หลังตัวละคร)
+  PT.forEach(p=>{
+    if(p.type==="leaf"){cx.globalAlpha=Math.max(0,p.a);
+      if(p.fl){const c=(Math.floor(p.t)&1)?"#ffb3d1":"#ffffff";R(cx,p.x-1,p.y,3,1,c);R(cx,p.x,p.y-1,1,3,c);R(cx,p.x,p.y,1,1,"#f5b83d")}
+      else{const w=(Math.floor(p.t*2)&1);R(cx,p.x,p.y,w?3:2,w?2:3,"#4caf50")}
+      cx.globalAlpha=1}
+    else if(p.type==="rain"){R(cx,p.x,p.y,1,5,"rgba(205,228,255,.75)");R(cx,p.x+1,p.y-3,1,3,"rgba(205,228,255,.45)")}
+    else if(p.type==="rip"){cx.strokeStyle="rgba(215,232,255,"+p.a+")";cx.lineWidth=1;cx.beginPath();cx.ellipse(Math.round(p.x),Math.round(p.y),p.r,p.r*.35,0,0,7);cx.stroke()}
+    else{const a=.35+.65*Math.abs(Math.sin(p.t));cx.globalAlpha=a*Math.min(1,(p.life-p.age)*1.5);R(cx,p.x,p.y,2,2,"#fff6c0");if(a>.8)R(cx,p.x-1,p.y,4,1,"#fff6c0");cx.globalAlpha=1}
+  });
+}
+function drawSky(t){                                                   // วาดในพิกัดจอ: ลำแสง สีบรรยากาศ นก
+  if(beam>.02){const a=.11*beam,wc=phase==="golden"?"255,185,80":"255,244,190";
+    for(let k=0;k<4;k++){const x=-30+k*85+Math.sin(t/1800+k)*8;cx.fillStyle="rgba("+wc+","+(a*(k%2?.7:1))+")";
+      cx.beginPath();cx.moveTo(x,0);cx.lineTo(x+26,0);cx.lineTo(x+146,200);cx.lineTo(x+120,200);cx.closePath();cx.fill()}}
+  const w=tintAt(clk);cx.fillStyle="rgba("+Math.round(w[0])+","+Math.round(w[1])+","+Math.round(w[2])+","+w[3]+")";cx.fillRect(0,0,320,200);
+  birds.forEach(b=>{const wy=Math.round(Math.sin(b.t)*2),c="#2b1d14";R(cx,b.x-4,b.y+wy,3,1,c);R(cx,b.x-1,b.y,2,1,c);R(cx,b.x+1,b.y+wy,3,1,c)});
+  drawMarks(t);
+}
+function drawMarks(t){                                                 // แผนที่จิ๋ว + ลูกศร ! ชี้จุดคำถามที่อยู่นอกจอ
+  if(mode!=="roam")return;
+  const bl=Math.floor(t/350)&1,X=232,Y=4;
+  R(cx,X-2,Y-2,84,42,"rgba(74,42,20,.8)");                              // แผนที่จิ๋ว (ชั้น 2 อยู่บน ชั้น 1 อยู่ล่าง)
+  R(cx,X,Y,80,19,"rgba(255,243,207,.28)");R(cx,X,Y+19,80,19,"rgba(255,243,207,.16)");
+  npcs.forEach(n=>{if(!done[n.j])R(cx,Math.round(X+n.x/10)-1,Math.round(Y+n.y/10)-1,3,3,bl?"#ff4a3d":"#ffd23f")});
+  R(cx,Math.round(X+P.x/10)-2,Math.round(Y+P.y/10)-2,5,5,"#4a2a14");R(cx,Math.round(X+P.x/10)-1,Math.round(Y+P.y/10)-1,3,3,"#fff");
+  let b=null,bd=1e9;                                                   // ลูกศรที่ขอบจอ ชี้ไปหาคำถามที่ใกล้สุดซึ่งอยู่นอกจอ
+  npcs.forEach(n=>{if(done[n.j])return;const sx=n.x-camX,sy=n.y-26-camY;
+    if(sx>=8&&sx<=312&&sy>=8&&sy<=192)return;
+    const d=Math.hypot(n.x-P.x,n.y-P.y);if(d<bd){bd=d;b={sx,sy}}});
+  if(b){const ax=Math.round(clamp(b.sx,10,310)),ay=Math.round(clamp(b.sy,10,190));
+    R(cx,ax-6,ay-6,13,13,"#4a2a14");R(cx,ax-5,ay-5,11,11,bl?"#ffd23f":"#fff");
+    R(cx,ax-1,ay-4,3,5,"#c0392b");R(cx,ax-1,ay+2,3,2,"#c0392b")}
+}
+function spr(x,y,fr,shirt,hair,rp){                                    // ตัวละคร + ท่าร่ม/มือป้องหัวตอนฝนตก
+  spr0(x,y,fr,shirt,hair);x=Math.round(x);y=Math.round(y);
+  if(rp==="umb"){const c="#c0392b";R(cx,x-9,y-62,18,2,"#4a2a14");R(cx,x-8,y-64,16,2,c);R(cx,x-6,y-66,12,2,c);R(cx,x-3,y-67,6,1,c);R(cx,x,y-60,1,10,"#4a2a14")}
+  else if(rp==="hand"){R(cx,x-10,y-57,20,3,"#3b2a2a");R(cx,x-9,y-56,18,1,"#f2c9a0");R(cx,x-11,y-55,3,8,"#f2c9a0");R(cx,x+8,y-55,3,8,"#f2c9a0")}
+}
+
+// เสียงบรรยากาศ: ลม (เสียงรบกวนกรองคลื่นกลาง + LFO) และฝน (เสียงซ่า กรองความถี่สูง)
+function ambInit(){
+  if(AMB||!AC)return;
+  const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+  const mk=(type,f,q)=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+    const g=AC.createGain();g.gain.value=0;s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start();return {g,fl}};
+  const wind=mk("bandpass",450,.8),rain=mk("highpass",1800,.5);
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.18;lg.gain.value=140;lfo.connect(lg);lg.connect(wind.fl.frequency);lfo.start();
+  AMB={wind,rain};
+}
+function ambSet(w,r){
+  if(!AC&&w===0&&r===0)return;
+  try{
+    if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();ambInit();if(!AMB)return;
+    const t=AC.currentTime,on=ambOn?1:0;
+    [[AMB.wind.g,w*.07],[AMB.rain.g,r*.055]].forEach(a=>{const g=a[0];g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(a[1]*on,t+1.5)});
+  }catch(e){}
+}
+function ambApply(){
+  const play=!$("game").classList.contains("hide");
+  ambSet(play?{morning:.7,midday:.35,afternoon:.4,rain:.25,golden:.45}[phase]:0,play&&RAIN?.9:0);
+}
+
+/* ===== 8) ปุ่มและการควบคุม ===== */
+$("bMain").onclick=()=>begin(false);
+$("bQuick").onclick=()=>{if(unlocked)begin(true)};
+$("bHow").onclick=()=>show("how");$("howBack").onclick=()=>show("title");
+$("homeBtn").onclick=()=>show("title");$("home").onclick=()=>show("title");
+$("next").onclick=()=>{done[curIdx]=true;i++;if(i%5===0)roast();else if(i>=list.length)end();else resume()};
+$("rNext").onclick=()=>{log=[];if(i>=list.length)end();else{show("game");resume()}};
+$("ftBtn").onclick=()=>{const t=$("ft").value.trim();if(!t||locked)return;pick(null,cur,{s:rate(t),t:t})};
+$("ft").onkeydown=e=>{if(e.key==="Enter")$("ftBtn").click()};
+
+addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT")return;
+  const k=e.key.toLowerCase();
+  if(!$("title").classList.contains("hide")&&(k==="arrowdown"||k==="arrowup")){            // เลื่อนเมนูด้วยลูกศร
+    const m=[...document.querySelectorAll(".mi")].filter(b=>!b.disabled),n=m.indexOf(document.activeElement);
+    m[(n+(k==="arrowdown"?1:m.length-1))%m.length].focus();e.preventDefault();return}
+  if(k==="t"&&mode==="roam"&&!$("game").classList.contains("hide"))tOff=tOff>=500?0:tOff+135;   // ปุ่มทดสอบ: ข้ามช่วงเวลา
+  if(mode==="mini"&&(k===" "||k==="enter")){e.preventDefault();if(!e.repeat&&G&&!G.fin&&G.def.press)G.def.press(G)}
+  if(k.startsWith("arrow")||k===" "||(k.length===1&&"wasd".includes(k))){keys[k]=true;if(mode==="roam"||mode==="mini")e.preventDefault()}
+});
+addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+document.querySelectorAll("#dp button").forEach(b=>{
+  const k="dpad"+b.dataset.k,on=v=>e=>{e.preventDefault();keys[k]=v};
+  b.addEventListener("pointerdown",on(true));
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,on(false)));
+});
+cv.addEventListener("pointerdown",e=>{                                    // แตะนักเรียนเพื่อเริ่มสถานการณ์
+  if(mode!=="roam")return;
+  const r=cv.getBoundingClientRect(),k=320/r.width,x=(e.clientX-r.left)*k+camX,y=(e.clientY-r.top)*k+camY;
+  let best=null,bd=28;
+  npcs.forEach(n=>{if(done[n.j])return;const d=Math.hypot(n.x-x,n.y-26-y);if(d<bd){bd=d;best=n}});
+  if(best)pickNpc(best);
+  else{const sp=choreAt(x,y);if(sp&&mini.chore<2)startMini("chore",sp.kind);
+    else if(!hasUmb&&x>=100&&x<=124&&y>=FH+62&&y<=FH+120){hasUmb=true;snd("ok");updateHud();$("sy").textContent="";$("ht").textContent="ได้ร่มแล้ว! จะกางให้อัตโนมัติเมื่อฝนตกตอนเดินนอกอาคาร"}}
+});
+
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(b&&!b.closest("#dp"))snd("click")});
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"เสียง: ปิด":"เสียง: เปิด";$("mute").setAttribute("aria-pressed",muted)};
+$("dev").onclick=()=>{unlocked=true;try{localStorage.setItem("ci_done","1")}catch(e){}show("title")};   // ปุ่ม Dev: ปลดล็อกโหมดรวบรัดทันที
+
+show("title");
+
+</script>
+</body>
+</html>
